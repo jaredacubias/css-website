@@ -1,6 +1,6 @@
 I love math!
 a cat:
-![this is a cat](./images/images.jpeg)
+[this is a cat](./cat.md)
 
 This is (apparently according to Professor Schweinsberg) the most important result in all of Probability Theory!
 
