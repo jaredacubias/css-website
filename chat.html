@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>C Chat Client</title>
+  <style>
+    body { font-family: monospace; max-width: 750px; margin: 2rem auto; padding: 0 1rem; }
+    form { margin-bottom: 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    input, button { font-family: inherit; padding: 0.4rem; }
+    pre { background: #f4f4f4; padding: 1rem; border: 1px solid #ccc; min-height: 200px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h2>Chat Server Client</h2>
+
+  <form id="postForm">
+    <input id="postUser" placeholder="User (max 15)" maxlength="15" required>
+    <input id="postMsg" placeholder="Message (max 255)" maxlength="255" size="35" required>
+    <button type="submit">Post</button>
+  </form>
+
+  <form id="reactForm">
+    <input id="reactId" type="number" min="1" placeholder="Chat ID" style="width: 80px;" required>
+    <input id="reactUser" placeholder="User (max 15)" maxlength="15" required>
+    <input id="reactMsg" placeholder="Reaction (max 15)" maxlength="15" required>
+    <button type="submit">React</button>
+  </form>
+
+  <button onclick="callServer('/chats')">Refresh Chats</button>
+  <pre id="output">Loading...</pre>
+
+  <script>
+    // Change port to match "Server started on port XXXX"
+    const SERVER = "https://everywhere-tramadol-colours-phone.trycloudflare.com";
+    const output = document.getElementById("output");
+
+    async function callServer(path) {
+      try {
+        const res = await fetch(SERVER + path);
+        const text = await res.text();
+        output.textContent = text || "(No chats yet)";
+      } catch (err) {
+        output.textContent = "Error connecting to server (check port & CORS header):\n" + err;
+      }
+    }
+
+    document.getElementById("postForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const u = encodeURIComponent(document.getElementById("postUser").value);
+      const m = encodeURIComponent(document.getElementById("postMsg").value);
+      await callServer(`/post?user=${u}&message=${m}`);
+      document.getElementById("postMsg").value = "";
+    });
+
+    document.getElementById("reactForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = encodeURIComponent(document.getElementById("reactId").value);
+      const u = encodeURIComponent(document.getElementById("reactUser").value);
+      const m = encodeURIComponent(document.getElementById("reactMsg").value);
+      await callServer(`/react?user=${u}&message=${m}&id=${id}`);
+      document.getElementById("reactMsg").value = "";
+    });
+
+    // Initial load
+    callServer("/chats");
+  </script>
+</body>
+</html>
